@@ -11,16 +11,19 @@ Built with the [Pulp](https://github.com/danielraffel/pulp) audio framework
 ## Install
 
 1. Download `PulpTempoSampler-<version>.pkg` from the [latest release](../../releases/latest).
-2. Open it and follow the installer. It's signed with a Developer ID and
-   notarized by Apple, so Gatekeeper will let it through cleanly.
+2. Open it and follow the installer. Use **Customize** to choose any combination
+   of AU, VST3, CLAP, and standalone formats.
+
+The package is signed with a Developer ID and notarized by Apple, so Gatekeeper
+can validate it before installation.
 
 It installs:
 
 | Format | Location |
 |--------|----------|
-| Audio Unit | `~/Library/Audio/Plug-Ins/Components/PulpTempoSampler.component` |
-| VST3 | `~/Library/Audio/Plug-Ins/VST3/PulpTempoSampler.vst3` |
-| CLAP | `~/Library/Audio/Plug-Ins/CLAP/PulpTempoSampler.clap` |
+| Audio Unit | `/Library/Audio/Plug-Ins/Components/PulpTempoSampler.component` |
+| VST3 | `/Library/Audio/Plug-Ins/VST3/PulpTempoSampler.vst3` |
+| CLAP | `/Library/Audio/Plug-Ins/CLAP/PulpTempoSampler.clap` |
 | Standalone | `/Applications/PulpTempoSampler.app` |
 
 ## Modes
@@ -38,6 +41,21 @@ Three trigger modes, Logic Quick Sampler–style:
 synced); **Direction** (Forward/Reverse) and **Loop** (None/Forward/Reverse/
 Ping-Pong) shape playback. Your loaded sample and all settings persist across
 close/reopen and project reload.
+
+## How it works
+
+Tempo detection, transient analysis, and time stretching run away from the
+audio callback. When a render is ready, the sampler publishes the audio and its
+matching fixed-capacity slice map as one generation. The callback reads that
+snapshot without allocating or taking a mutex, while active voices retain the
+older audio generation until they finish.
+
+The instrument uses Pulp's shared sampler primitives for onset-to-slice
+selection, key mapping, loop traversal, and interpolation. Its musical policies
+remain intentionally local: eight voices, deterministic first-voice stealing,
+sustain and held-loop behavior, play-through one-shots, and its existing ADSR
+automation. Version 1.7.1 keeps the same bundle identifiers, parameter IDs, and
+serialized state schema as 1.7.0.
 
 ## Notes
 
