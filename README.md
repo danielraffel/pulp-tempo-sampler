@@ -5,7 +5,7 @@ your project tempo, slices on transients, and plays across the keyboard. Ships a
 **Audio Unit (AU), VST3, CLAP**, and a **standalone app**, all in one signed +
 notarized installer.
 
-Built with the [Pulp](https://github.com/danielraffel/pulp) audio framework
+Built with the [Pulp](https://github.com/Generous-Corp/pulp) audio framework
 (C++20 core, GPU-rendered UI).
 
 ## Install
